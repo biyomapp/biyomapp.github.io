@@ -21,7 +21,7 @@
 
   <div class="card">
     <h2>Biyom yüklü değil mi?</h2>
-    <a class="button secondary" href="#" aria-disabled="true">App Store'da yakında</a>
+    <a class="button secondary" href="https://apps.apple.com/tr/app/id6822079418">App Store'dan İndir</a>
     <ol class="muted">
       <li>Biyom'u yükle.</li>
       <li id="hint">Föydeki QR'ı yeniden okut; ya da uygulamada Pratik › Denemeler › "Föydeki kodla aç" alanına <span class="code" id="code"></span> yaz.</li>
@@ -55,24 +55,25 @@
     document.getElementById('open').href = 'biyom://k/' + raw;
     return;
   }
-  // Yan Yana odasının QR'ı: /oda/<4 hane>. Oda kurucunun telefonunda Bluetooth'la açıktır; arkadaş yanında olmalı.
-  var room = location.pathname.match(/^\/oda\/([0-9]{4})\/?$/);
-  if (room) {
-    var roomCode = room[1];
-    document.title = 'Yan Yana odası ' + roomCode + ' · Biyom';
-    document.getElementById('kicker').textContent = 'Yan Yana';
-    document.getElementById('title').textContent = 'Oda ' + roomCode;
-    document.getElementById('meta').textContent = 'Arkadaşının Biyom\'da açtığı oda';
-    document.querySelector('.card h2').textContent = 'Odaya Biyom\'da katıl';
-    document.getElementById('lead').textContent = 'Aynı soruları arkadaşınla aynı anda çöz; cevaplar herkes kilitleyince birlikte açılır. Bluetooth açık olsun, arkadaşının yanında ol.';
-    document.getElementById('hint').textContent = 'QR\'ı yeniden okut; ya da uygulamada Pratik › Yan Yana › Odaya katıl\'a ' + roomCode + ' yaz.';
-    document.getElementById('open').href = 'biyom://oda/' + roomCode;
+  // Bilinmeyen ya da artık kullanılmayan adres: "Biyom'da Aç" boş bir adrese (biyom://d/) gitmesin, düğme gizlenir.
+  function notFound(title, meta) {
+    document.title = title + ' · Biyom';
+    document.getElementById('kicker').textContent = 'Biyom';
+    document.getElementById('title').textContent = title;
+    document.getElementById('meta').textContent = meta;
+    document.querySelector('.card h2').textContent = 'Föydeki kodla aç';
+    document.getElementById('lead').textContent = 'Uygulamada Pratik › Denemeler › "Föydeki kodla aç" alanına föyün üstündeki kodu yaz.';
+    document.getElementById('open').style.display = 'none';
+    document.getElementById('hint').textContent = 'Föydeki QR\'ı yeniden okut ya da kodu uygulamada yaz.';
+  }
+  // Yan Yana odasının QR'ı (/oda/<4 hane>): Yan Yana kapalı (3 Aralık 2026); uygulama da bu bağlantıyı açmıyor.
+  if (/^\/oda\/[0-9]{4}\/?$/.test(location.pathname)) {
+    notFound('Yan Yana kapalı', 'Yan Yana odaları şu an Biyom\'da yok.');
     return;
   }
   var match = location.pathname.match(/^\/d\/([A-Za-z0-9-]{1,32})\/?$/);
   if (!match) {
-    document.getElementById('title').textContent = 'Sayfa bulunamadı';
-    document.getElementById('meta').textContent = 'Föydeki QR\'ı yeniden okut ya da kodu uygulamada yaz.';
+    notFound('Sayfa bulunamadı', 'Föydeki QR\'ı yeniden okut ya da kodu uygulamada yaz.');
     return;
   }
   var code = match[1].toUpperCase();
